@@ -9,13 +9,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class LogisticsAjaxController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $mitras = User::where('role', 'mitra')->get();
-        return view('logistics::index', compact('mitras'));
+        if ($request->wantsJson()) {
+            return $this->getData($request);
+        }
+        return Inertia::render('Logistics/Index', compact('mitras'));
     }
 
     public function getData(Request $request)

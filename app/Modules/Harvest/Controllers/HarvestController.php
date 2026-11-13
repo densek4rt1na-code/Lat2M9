@@ -9,6 +9,7 @@ use App\Modules\Harvest\Requests\UpdateHarvestRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class HarvestController extends Controller
 {
@@ -34,12 +35,24 @@ class HarvestController extends Controller
 
         $harvests = $query->paginate(8)->withQueryString();
 
-        return view('harvest::index', compact('harvests'));
+        return Inertia::render('Harvest/Index', [
+            'harvests' => $harvests,
+            'filters' => $request->only(['search', 'grade', 'status', 'all']),
+        ]);
     }
 
     public function create()
     {
-        return view('harvest::create');
+        $query = Harvest::with('farmer')->latest();
+        if (Auth::user()->isPetani()) {
+            $query->where('farmer_id', Auth::id());
+        }
+        $harvests = $query->paginate(8);
+
+        return Inertia::render('Harvest/Index', [
+            'harvests' => $harvests,
+            'openCreate' => true,
+        ]);
     }
 
     public function store(StoreHarvestRequest $request)
@@ -63,17 +76,36 @@ class HarvestController extends Controller
     public function show(Harvest $harvest)
     {
         $harvest->load('farmer');
-        return view('harvest::show', compact('harvest'));
+        $query = Harvest::with('farmer')->latest();
+        if (Auth::user()->isPetani()) {
+            $query->where('farmer_id', Auth::id());
+        }
+        $harvests = $query->paginate(8);
+
+        return Inertia::render('Harvest/Index', [
+            'harvests' => $harvests,
+            'selectedHarvest' => $harvest,
+        ]);
     }
 
     public function edit(Harvest $harvest)
     {
-
         if (Auth::user()->isPetani() && $harvest->farmer_id !== Auth::id()) {
             abort(403, 'Anda tidak memiliki hak untuk mengedit data hasil panen ini.');
         }
 
-        return view('harvest::edit', compact('harvest'));
+        $harvest->load('farmer');
+        $query = Harvest::with('farmer')->latest();
+        if (Auth::user()->isPetani()) {
+            $query->where('farmer_id', Auth::id());
+        }
+        $harvests = $query->paginate(8);
+
+        return Inertia::render('Harvest/Index', [
+            'harvests' => $harvests,
+            'selectedHarvest' => $harvest,
+            'openEdit' => true,
+        ]);
     }
 
     public function update(UpdateHarvestRequest $request, Harvest $harvest)
@@ -86,7 +118,6 @@ class HarvestController extends Controller
         $data['marketing_channel'] = Harvest::determineMarketingChannel($data['grade']);
 
         if ($request->hasFile('photo')) {
-
             if ($harvest->photo_path && Storage::disk('public')->exists($harvest->photo_path)) {
                 Storage::disk('public')->delete($harvest->photo_path);
             }
@@ -117,4 +148,3 @@ class HarvestController extends Controller
             ->with('success', 'Data hasil panen ' . $commodityName . ' dan file foto terkait berhasil dihapus dari storage!');
     }
 }
-

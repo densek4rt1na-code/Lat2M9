@@ -90,8 +90,13 @@ class LembangFreshTest extends TestCase
 
         $this->actingAs($mitra)->get(route('harvests.index'))->assertStatus(403);
 
-        $this->actingAs($admin)->get(route('harvests.index'))->assertStatus(200);
-        $this->actingAs($admin)->get(route('logistics.index'))->assertStatus(200);
+        $harvestResponse = $this->actingAs($admin)->get(route('harvests.index'));
+        $harvestResponse->assertStatus(200);
+        $harvestResponse->assertInertia(fn ($page) => $page->component('Harvest/Index')->has('harvests'));
+
+        $logisticsResponse = $this->actingAs($admin)->get(route('logistics.index'));
+        $logisticsResponse->assertStatus(200);
+        $logisticsResponse->assertInertia(fn ($page) => $page->component('Logistics/Index')->has('mitras'));
     }
 
     public function test_synchronous_crud_with_file_upload_and_deletion(): void
@@ -114,7 +119,7 @@ class LembangFreshTest extends TestCase
 
         $storeResponse->assertRedirect(route('harvests.index'));
 
-        $harvest = Harvest::where('commodity', 'Wortel Super Test Unit')->first();
+        $harvest = Harvest::where('commodity', 'Wortel Super Test Unit')->latest()->first();
         $this->assertNotNull($harvest);
         $this->assertNotNull($harvest->photo_path);
         Storage::disk('public')->assertExists($harvest->photo_path);
