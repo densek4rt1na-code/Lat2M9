@@ -873,3 +873,4 @@ export default function LogisticsIndex({ mitras = [] }) {
         </div>
     );
 }
+

@@ -18,3 +18,4 @@ createInertiaApp({
         color: '#166534',
     },
 });
+
