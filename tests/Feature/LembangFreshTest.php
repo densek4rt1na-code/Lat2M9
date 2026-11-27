@@ -16,6 +16,9 @@ class LembangFreshTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
+        if (User::count() === 0) {
+            $this->seed();
+        }
     }
 
     public function test_public_pages_can_be_rendered(): void
@@ -227,6 +230,7 @@ class LembangFreshTest extends TestCase
                 'quantity' => 100,
                 'price_per_kg' => 12000,
                 'harvest_date' => now()->toDateString(),
+                'ready_date' => now()->addDay()->toDateString(),
                 'status' => 'tersedia',
             ]);
         } else {

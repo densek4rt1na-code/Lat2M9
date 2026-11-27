@@ -2,8 +2,10 @@
 
 namespace App\Modules\Harvest\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\User;
 
 class Harvest extends Model
@@ -21,8 +23,17 @@ class Harvest extends Model
         'harvest_date',
         'ready_date',
         'photo_path',
+        'file_name',
         'description',
         'status',
+    ];
+
+    protected $hidden = [
+        'photo_path',
+    ];
+
+    protected $appends = [
+        'file_url',
     ];
 
     protected function casts(): array
@@ -35,9 +46,18 @@ class Harvest extends Model
         ];
     }
 
-    public function farmer()
+    public function farmer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'farmer_id');
+    }
+
+    protected function fileUrl(): Attribute
+    {
+        return Attribute::get(
+            fn (): ?string => $this->photo_path
+                ? url("/api/harvests/{$this->id}/file")
+                : null
+        );
     }
 
     public static function determineMarketingChannel(string $grade): string
@@ -50,4 +70,3 @@ class Harvest extends Model
         };
     }
 }
-

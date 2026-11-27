@@ -1,0 +1,660 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+		"name": "LembangFresh REST API (Modul 11)",
+		"description": "Koleksi Postman untuk pengujian REST API LembangFresh (Sistem Informasi Komoditas Hortikultura Lembang) sesuai ketentuan Modul 11.\n\nMahasiswa: Dense Ai Kartina\nNIM: 707012500098\nKelas: D4SIKC-49-05",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "token_budi",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "token_andi",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "harvest_id",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Authentication & Token",
+			"item": [
+				{
+					"name": "Register Petani Budi (201 Created)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@lembangfresh.test\",\n    \"password\": \"praktikum123\",\n    \"role\": \"petani\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Register Petani Andi (201 Created)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Andi Pratama\",\n    \"email\": \"andi@lembangfresh.test\",\n    \"password\": \"praktikum123\",\n    \"role\": \"petani\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Register Email Sama (409 Conflict)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@lembangfresh.test\",\n    \"password\": \"praktikum123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Login Budi (200 OK - Simpan Token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.access_token) {",
+									"    pm.collectionVariables.set(\"token_budi\", jsonData.access_token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"budi@lembangfresh.test\",\n    \"password\": \"praktikum123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Login Andi (200 OK - Simpan Token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.access_token) {",
+									"    pm.collectionVariables.set(\"token_andi\", jsonData.access_token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"andi@lembangfresh.test\",\n    \"password\": \"praktikum123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Login Password Salah (401 Unauthorized)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"budi@lembangfresh.test\",\n    \"password\": \"salahpassword\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Melihat Profil Saya (GET /api/auth/me)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_budi}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/me",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "me"]
+						}
+					}
+				},
+				{
+					"name": "Logout (POST /api/auth/logout)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_budi}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/logout",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "logout"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Harvest Commodities (CRUD & Upload)",
+			"item": [
+				{
+					"name": "Daftar Semua Panen (Publik)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/harvests",
+							"host": ["{{base_url}}"],
+							"path": ["api", "harvests"]
+						}
+					}
+				},
+				{
+					"name": "Detail Panen Tertentu (Publik)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/harvests/{{harvest_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "harvests", "{{harvest_id}}"]
+						}
+					}
+				},
+				{
+					"name": "Detail Panen Tidak Ditemukan (404 Not Found)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/harvests/99999",
+							"host": ["{{base_url}}"],
+							"path": ["api", "harvests", "99999"]
+						}
+					}
+				},
+				{
+					"name": "Tambah Panen Tanpa Token (401 Unauthorized)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"commodity\": \"Tomat Beef Lembang\",\n    \"quantity\": 100,\n    \"price_per_kg\": 15000,\n    \"grade\": \"A\",\n    \"harvest_date\": \"2026-11-28\",\n    \"ready_date\": \"2026-11-29\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/harvests",
+							"host": ["{{base_url}}"],
+							"path": ["api", "harvests"]
+						}
+					}
+				},
+				{
+					"name": "Tambah Panen Valid + Upload Foto Budi (201 Created)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.id) {",
+									"    pm.collectionVariables.set(\"harvest_id\", jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_budi}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "commodity",
+									"value": "Tomat Beef Lembang Super",
+									"type": "text"
+								},
+								{
+									"key": "variety",
+									"value": "Beef Grade A",
+									"type": "text"
+								},
+								{
+									"key": "quantity",
+									"value": "150",
+									"type": "text"
+								},
+								{
+									"key": "price_per_kg",
+									"value": "18000",
+									"type": "text"
+								},
+								{
+									"key": "grade",
+									"value": "A",
+									"type": "text"
+								},
+								{
+									"key": "harvest_date",
+									"value": "2026-11-28",
+									"type": "text"
+								},
+								{
+									"key": "ready_date",
+									"value": "2026-11-30",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "Panen segar langsung dari kebun hidroponik Lembang",
+									"type": "text"
+								},
+								{
+									"key": "file",
+									"type": "file",
+									"src": ""
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/harvests",
+							"host": ["{{base_url}}"],
+							"path": ["api", "harvests"]
+						}
+					}
+				},
+				{
+					"name": "Tambah Panen Data Kosong/Salah (422 Unprocessable Content)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_budi}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"commodity\": \"\",\n    \"quantity\": -5,\n    \"price_per_kg\": 10,\n    \"grade\": \"INVALID\",\n    \"harvest_date\": \"bukan-tanggal\",\n    \"ready_date\": \"bukan-tanggal\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/harvests",
+							"host": ["{{base_url}}"],
+							"path": ["api", "harvests"]
+						}
+					}
+				},
+				{
+					"name": "Buka Foto Panen Inline (Publik)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/harvests/{{harvest_id}}/file",
+							"host": ["{{base_url}}"],
+							"path": ["api", "harvests", "{{harvest_id}}", "file"]
+						}
+					}
+				},
+				{
+					"name": "Andi Mengubah Panen Budi (403 Forbidden)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_andi}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"commodity\": \"Nama Diganti Andi Secara Ilegal\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/harvests/{{harvest_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "harvests", "{{harvest_id}}"]
+						}
+					}
+				},
+				{
+					"name": "Andi Menghapus Panen Budi (403 Forbidden)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_andi}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/harvests/{{harvest_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "harvests", "{{harvest_id}}"]
+						}
+					}
+				},
+				{
+					"name": "Budi Mengubah Panen Milik Sendiri (_method=PATCH + Ganti Foto)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_budi}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "_method",
+									"value": "PATCH",
+									"type": "text"
+								},
+								{
+									"key": "commodity",
+									"value": "Tomat Beef Organik Lembang (Diperbarui)",
+									"type": "text"
+								},
+								{
+									"key": "quantity",
+									"value": "200",
+									"type": "text"
+								},
+								{
+									"key": "price_per_kg",
+									"value": "20000",
+									"type": "text"
+								},
+								{
+									"key": "file",
+									"type": "file",
+									"src": ""
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/harvests/{{harvest_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "harvests", "{{harvest_id}}"]
+						}
+					}
+				},
+				{
+					"name": "Budi Menghapus Panen Milik Sendiri (200 OK)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_budi}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/harvests/{{harvest_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "harvests", "{{harvest_id}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. CORS Preflight",
+			"item": [
+				{
+					"name": "OPTIONS Check CORS",
+					"request": {
+						"method": "OPTIONS",
+						"header": [
+							{
+								"key": "Origin",
+								"value": "http://localhost:5173"
+							},
+							{
+								"key": "Access-Control-Request-Method",
+								"value": "GET"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/harvests",
+							"host": ["{{base_url}}"],
+							"path": ["api", "harvests"]
+						}
+					}
+				}
+			]
+		}
+	]
+}
